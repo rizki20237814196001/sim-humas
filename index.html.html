@@ -1,0 +1,1958 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIM-HUMAS | Wakamad Humas MTs Tonjongsari</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        madrasah: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        },
+                        gold: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f8fafc;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Print Styling for Official Letters & Reports */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #print-area, #print-area * {
+                visibility: visible;
+            }
+            #print-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                padding: 0 !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-madrasah-600 selection:text-white">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+
+    <!-- Custom Modal Confirmation (Replacing browser confirm) -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 transform transition-all">
+            <div class="flex items-center gap-3 text-amber-600 mb-3">
+                <div class="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+                </div>
+                <h3 class="font-display font-bold text-lg text-slate-900" id="confirm-title">Konfirmasi Tindakan</h3>
+            </div>
+            <p class="text-slate-600 text-sm mb-6 leading-relaxed" id="confirm-message">Apakah Anda yakin ingin melanjutkan tindakan ini?</p>
+            <div class="flex justify-end gap-3">
+                <button id="confirm-cancel" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Batal</button>
+                <button id="confirm-ok" class="px-4 py-2 rounded-xl text-sm font-medium bg-red-600 text-white hover:bg-red-700 transition shadow-sm">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Header -->
+    <header class="lg:hidden bg-madrasah-800 text-white sticky top-0 z-30 px-4 py-3 flex items-center justify-between shadow-md">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-gold-400 font-bold">
+                <i class="fa-solid fa-mosque"></i>
+            </div>
+            <div>
+                <h1 class="font-display font-bold text-sm leading-tight">SIM-HUMAS</h1>
+                <p class="text-[11px] text-madrasah-100">MTs Tonjongsari</p>
+            </div>
+        </div>
+        <button id="mobile-menu-btn" class="p-2 rounded-lg hover:bg-madrasah-700 focus:outline-none">
+            <i class="fa-solid fa-bars text-xl"></i>
+        </button>
+    </header>
+
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden"></div>
+
+    <div class="flex min-h-screen">
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-madrasah-900 text-white flex flex-col transition-transform duration-300 -translate-x-full lg:translate-x-0 shadow-xl">
+            <!-- Brand Header -->
+            <div class="p-6 border-b border-madrasah-800/80 flex items-center justify-between">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-madrasah-500 to-madrasah-700 border border-madrasah-400/30 flex items-center justify-center shadow-lg">
+                        <i class="fa-solid fa-kaaba text-gold-400 text-xl"></i>
+                    </div>
+                    <div>
+                        <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-gold-500/20 text-gold-400 border border-gold-500/30 mb-1">Wakamad Humas</span>
+                        <h1 class="font-display font-bold text-base tracking-tight text-white">MTs Tonjongsari</h1>
+                    </div>
+                </div>
+                <button id="close-sidebar-btn" class="lg:hidden text-madrasah-100 hover:text-white">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="flex-1 overflow-y-auto px-4 py-5 space-y-1.5" id="nav-menu">
+                <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-madrasah-400 mb-2">Menu Utama</p>
+                <button data-tab="dashboard" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all bg-madrasah-800 text-white shadow-sm border-l-4 border-gold-400">
+                    <i class="fa-solid fa-chart-pie w-5 text-center text-gold-400"></i>
+                    <span>Dashboard Ringkasan</span>
+                </button>
+                <button data-tab="agenda" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-madrasah-100 hover:bg-madrasah-800/60 hover:text-white transition-all">
+                    <i class="fa-solid fa-calendar-check w-5 text-center text-madrasah-400"></i>
+                    <span>Program & Agenda Humas</span>
+                </button>
+                <button data-tab="publikasi" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-madrasah-100 hover:bg-madrasah-800/60 hover:text-white transition-all">
+                    <i class="fa-solid fa-bullhorn w-5 text-center text-madrasah-400"></i>
+                    <span>Publikasi & Media Sosial</span>
+                </button>
+                <button data-tab="kemitraan" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-madrasah-100 hover:bg-madrasah-800/60 hover:text-white transition-all">
+                    <i class="fa-solid fa-handshake w-5 text-center text-madrasah-400"></i>
+                    <span>Kemitraan & MoU</span>
+                </button>
+
+                <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-madrasah-400 mt-5 mb-2 pt-2 border-t border-madrasah-800/80">Layanan & Administrasi</p>
+                <button data-tab="bukutamu" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-madrasah-100 hover:bg-madrasah-800/60 hover:text-white transition-all">
+                    <i class="fa-solid fa-address-book w-5 text-center text-madrasah-400"></i>
+                    <span>Buku Tamu Digital</span>
+                </button>
+                <button data-tab="aspirasi" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-madrasah-100 hover:bg-madrasah-800/60 hover:text-white transition-all justify-between">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-comments w-5 text-center text-madrasah-400"></i>
+                        <span>Aspirasi & Pengaduan</span>
+                    </div>
+                    <span id="badge-aspirasi" class="px-2 py-0.5 text-[10px] font-bold bg-amber-500 text-slate-900 rounded-full">2</span>
+                </button>
+                <button data-tab="surat" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-madrasah-100 hover:bg-madrasah-800/60 hover:text-white transition-all">
+                    <i class="fa-solid fa-file-signature w-5 text-center text-madrasah-400"></i>
+                    <span>Generator Surat Resmi</span>
+                </button>
+            </nav>
+
+            <!-- Data Management Footer in Sidebar -->
+            <div class="p-4 m-3 rounded-2xl bg-madrasah-800/80 border border-madrasah-700/60 space-y-2.5">
+                <div class="flex items-center justify-between text-xs text-madrasah-200">
+                    <span class="font-semibold flex items-center gap-1.5"><i class="fa-solid fa-database text-gold-400"></i> Penyimpanan Lokal</span>
+                    <span class="text-[10px] px-1.5 py-0.5 bg-emerald-500/20 text-emerald-300 rounded">Aktif</span>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5 pt-1">
+                    <button onclick="exportAllData()" class="px-2.5 py-1.5 bg-madrasah-700 hover:bg-madrasah-600 rounded-lg text-[11px] font-medium flex items-center justify-center gap-1.5 transition" title="Unduh Backup JSON">
+                        <i class="fa-solid fa-download"></i> Ekspor
+                    </button>
+                    <label class="px-2.5 py-1.5 bg-madrasah-700 hover:bg-madrasah-600 rounded-lg text-[11px] font-medium flex items-center justify-center gap-1.5 transition cursor-pointer" title="Pulihkan Data JSON">
+                        <i class="fa-solid fa-upload"></i> Impor
+                        <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="importAllData(event)">
+                    </label>
+                </div>
+                <button onclick="confirmResetDemoData()" class="w-full px-2.5 py-1.5 bg-amber-600/20 hover:bg-amber-600/30 text-amber-300 border border-amber-500/30 rounded-lg text-[11px] font-medium flex items-center justify-center gap-1.5 transition">
+                    <i class="fa-solid fa-rotate-right"></i> Reset Data Demo MTs
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 flex flex-col min-w-0">
+            <!-- Top Desktop Sub-Header -->
+            <div class="bg-white border-b border-slate-200/80 px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sticky top-0 z-20">
+                <div>
+                    <h2 id="page-title" class="font-display font-bold text-xl text-slate-900">Dashboard Ringkasan Humas</h2>
+                    <p id="page-subtitle" class="text-xs text-slate-500 mt-0.5">Madrasah Tsanawiyah Tonjongsari • Kec. Cikalong, Kab. Tasikmalaya</p>
+                </div>
+                <div class="flex items-center gap-3 self-start sm:self-auto">
+                    <div class="text-right hidden md:block">
+                        <p class="text-xs font-semibold text-slate-700" id="current-date-display">Kamis, 3 Desember 2026</p>
+                        <p class="text-[11px] text-madrasah-600 font-medium">Tahun Pelajaran 2026/2027</p>
+                    </div>
+                    <div class="h-8 w-[1px] bg-slate-200 hidden md:block"></div>
+                    <div class="flex items-center gap-2.5 bg-slate-50 border border-slate-200/80 px-3 py-1.5 rounded-xl">
+                        <div class="w-8 h-8 rounded-lg bg-madrasah-700 text-white flex items-center justify-center font-bold text-xs">
+                            WH
+                        </div>
+                        <div class="text-left">
+                            <p class="text-xs font-bold text-slate-800 leading-none">Wakamad Humas</p>
+                            <p class="text-[10px] text-slate-500 mt-0.5">Ust. H. Ahmad Fauzi, S.Pd.I</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Sections Container -->
+            <div class="p-4 sm:p-6 lg:p-8 flex-1 max-w-7xl w-full mx-auto space-y-6">
+
+                <!-- ==================== 1. DASHBOARD SECTION ==================== -->
+                <section id="tab-dashboard" class="tab-content space-y-6">
+                    <!-- Welcome Banner -->
+                    <div class="bg-gradient-to-r from-madrasah-800 via-madrasah-700 to-emerald-600 rounded-2xl p-6 text-white shadow-lg relative overflow-hidden">
+                        <div class="relative z-10 max-w-2xl">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-gold-300 text-xs font-semibold mb-3 backdrop-blur-sm">
+                                <i class="fa-solid fa-star text-[10px]"></i> Madrasah Mandiri Berprestasi
+                            </span>
+                            <h3 class="font-display font-bold text-xl sm:text-2xl mb-2">Assalamu'alaikum Wr. Wb., Wakamad Humas!</h3>
+                            <p class="text-madrasah-100 text-sm leading-relaxed">
+                                Pantau sinergi MTs Tonjongsari bersama Komite Madrasah, Wali Murid, Pemerintah Desa Tonjongsari, dan instansi mitra secara terpadu dalam satu dasbor.
+                            </p>
+                        </div>
+                        <i class="fa-solid fa-mosque text-9xl text-white/10 absolute -bottom-4 right-6 pointer-events-none"></i>
+                    </div>
+
+                    <!-- KPI Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Agenda Humas</span>
+                                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-madrasah-600 flex items-center justify-center">
+                                    <i class="fa-solid fa-calendar-days text-lg"></i>
+                                </div>
+                            </div>
+                            <div class="flex items-baseline gap-2">
+                                <h4 id="kpi-agenda" class="font-display font-extrabold text-3xl text-slate-900">0</h4>
+                                <span class="text-xs font-medium text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full" id="kpi-agenda-sub">0 Terlaksana</span>
+                            </div>
+                            <p class="text-xs text-slate-400 mt-2">Program kerja tahun berjalan</p>
+                        </div>
+
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Publikasi & Konten</span>
+                                <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                                    <i class="fa-solid fa-newspaper text-lg"></i>
+                                </div>
+                            </div>
+                            <div class="flex items-baseline gap-2">
+                                <h4 id="kpi-publikasi" class="font-display font-extrabold text-3xl text-slate-900">0</h4>
+                                <span class="text-xs font-medium text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full" id="kpi-publikasi-sub">0 Terbit</span>
+                            </div>
+                            <p class="text-xs text-slate-400 mt-2">Web, IG, YouTube & TikTok</p>
+                        </div>
+
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Kemitraan & MoU</span>
+                                <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                                    <i class="fa-solid fa-handshake-simple text-lg"></i>
+                                </div>
+                            </div>
+                            <div class="flex items-baseline gap-2">
+                                <h4 id="kpi-mitra" class="font-display font-extrabold text-3xl text-slate-900">0</h4>
+                                <span class="text-xs font-medium text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full" id="kpi-mitra-sub">0 Aktif</span>
+                            </div>
+                            <p class="text-xs text-slate-400 mt-2">Instansi & lembaga jejaring</p>
+                        </div>
+
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Kunjungan Tamu</span>
+                                <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+                                    <i class="fa-solid fa-users text-lg"></i>
+                                </div>
+                            </div>
+                            <div class="flex items-baseline gap-2">
+                                <h4 id="kpi-tamu" class="font-display font-extrabold text-3xl text-slate-900">0</h4>
+                                <span class="text-xs font-medium text-purple-600 bg-purple-50 px-2 py-0.5 rounded-full">Tercatat</span>
+                            </div>
+                            <p class="text-xs text-slate-400 mt-2">Buku tamu digital madrasah</p>
+                        </div>
+                    </div>
+
+                    <!-- Charts & Upcoming Agenda Grid -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Chart Card -->
+                        <div class="lg:col-span-2 bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                                <div>
+                                    <h3 class="font-display font-bold text-base text-slate-900">Statistik Aktivitas Humas & Publikasi</h3>
+                                    <p class="text-xs text-slate-500">Rekapitulasi kegiatan humas dan rilis media semester ini</p>
+                                </div>
+                                <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 self-start">Semester Ganjil 2026</span>
+                            </div>
+                            <div class="h-64 w-full">
+                                <canvas id="humasChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Upcoming Agenda Card -->
+                        <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm flex flex-col">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="font-display font-bold text-base text-slate-900">Agenda Terdekat</h3>
+                                <button onclick="switchTab('agenda')" class="text-xs font-semibold text-madrasah-600 hover:text-madrasah-700">Lihat Semua →</button>
+                            </div>
+                            <div id="dashboard-upcoming-list" class="space-y-3 flex-1 overflow-y-auto pr-1">
+                                <!-- Injected via JS -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== 2. AGENDA & PROGRAM KERJA SECTION ==================== -->
+                <section id="tab-agenda" class="tab-content hidden space-y-6">
+                    <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                            <div>
+                                <h3 class="font-display font-bold text-lg text-slate-900">Program Kerja & Agenda Kehumasan</h3>
+                                <p class="text-xs text-slate-500">Kelola rapat komite, sosialisasi PPDB, PHBI/PHBN, studi banding, dan bakti sosial</p>
+                            </div>
+                            <button onclick="openAgendaModal()" class="px-4 py-2.5 bg-madrasah-700 hover:bg-madrasah-800 text-white rounded-xl text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition">
+                                <i class="fa-solid fa-plus"></i> Tambah Agenda Baru
+                            </button>
+                        </div>
+
+                        <!-- Filters -->
+                        <div class="flex flex-col sm:flex-row gap-3 mb-6">
+                            <div class="relative flex-1">
+                                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                                <input type="text" id="search-agenda" oninput="renderAgenda()" placeholder="Cari nama kegiatan, lokasi, atau penanggung jawab..." class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-madrasah-600">
+                            </div>
+                            <select id="filter-agenda-kategori" onchange="renderAgenda()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-madrasah-600">
+                                <option value="Semua">Semua Kategori</option>
+                                <option value="Rapat Komite">Rapat Komite</option>
+                                <option value="Sosialisasi PPDB">Sosialisasi PPDB</option>
+                                <option value="PHBI / PHBN">PHBI / PHBN</option>
+                                <option value="Studi Banding">Studi Banding</option>
+                                <option value="Bakti Sosial">Bakti Sosial</option>
+                            </select>
+                            <select id="filter-agenda-status" onchange="renderAgenda()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-madrasah-600">
+                                <option value="Semua">Semua Status</option>
+                                <option value="Terjadwal">Terjadwal</option>
+                                <option value="Berjalan">Berjalan</option>
+                                <option value="Terlaksana">Terlaksana</option>
+                            </select>
+                        </div>
+
+                        <!-- Table -->
+                        <div class="overflow-x-auto rounded-xl border border-slate-200">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold uppercase text-slate-600">
+                                        <th class="py-3.5 px-4">Kegiatan & Kategori</th>
+                                        <th class="py-3.5 px-4">Tanggal & Lokasi</th>
+                                        <th class="py-3.5 px-4">Sasaran / Peserta</th>
+                                        <th class="py-3.5 px-4">Status</th>
+                                        <th class="py-3.5 px-4 text-right">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="agenda-table-body" class="divide-y divide-slate-100 text-sm">
+                                    <!-- Injected via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== 3. PUBLIKASI & MEDIA SOSIAL SECTION ==================== -->
+                <section id="tab-publikasi" class="tab-content hidden space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Left: Daftar Publikasi -->
+                        <div class="lg:col-span-2 bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+                                <div>
+                                    <h3 class="font-display font-bold text-lg text-slate-900">Manajemen Publikasi & Medsos</h3>
+                                    <p class="text-xs text-slate-500">Konten berita website, Instagram, YouTube & TikTok MTs Tonjongsari</p>
+                                </div>
+                                <button onclick="openPublikasiModal()" class="px-4 py-2.5 bg-madrasah-700 hover:bg-madrasah-800 text-white rounded-xl text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition">
+                                    <i class="fa-solid fa-plus"></i> Tambah Konten
+                                </button>
+                            </div>
+
+                            <div class="flex flex-wrap gap-2 mb-5">
+                                <button onclick="filterPublikasiPlatform('Semua')" class="pub-filter-btn active px-3 py-1.5 rounded-lg text-xs font-semibold bg-madrasah-700 text-white">Semua</button>
+                                <button onclick="filterPublikasiPlatform('Website')" class="pub-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Website</button>
+                                <button onclick="filterPublikasiPlatform('Instagram')" class="pub-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Instagram</button>
+                                <button onclick="filterPublikasiPlatform('YouTube')" class="pub-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">YouTube</button>
+                                <button onclick="filterPublikasiPlatform('TikTok')" class="pub-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">TikTok</button>
+                            </div>
+
+                            <div id="publikasi-list" class="space-y-3">
+                                <!-- Injected via JS -->
+                            </div>
+                        </div>
+
+                        <!-- Right: Generator Caption & Siaran Pers Cepat -->
+                        <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm h-fit">
+                            <div class="flex items-center gap-2.5 mb-4">
+                                <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-display font-bold text-base text-slate-900">Generator Caption Instan</h3>
+                                    <p class="text-[11px] text-slate-500">Buat draf caption medsos madrasah otomatis</p>
+                                </div>
+                            </div>
+
+                            <div class="space-y-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Jenis Konten</label>
+                                    <select id="cap-jenis" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                                        <option value="prestasi">Ucapan Selamat Prestasi Siswa</option>
+                                        <option value="kegiatan">Liputan Kegiatan Madrasah</option>
+                                        <option value="ppdb">Promosi PPDB MTs Tonjongsari</option>
+                                        <option value="phbi">Peringatan Hari Besar Islam (PHBI)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Judul / Inti Informasi</label>
+                                    <input type="text" id="cap-judul" placeholder="Contoh: Juara 1 Lomba Pidato Bahasa Arab Tingkat Kab. Tasikmalaya" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Detail Singkat (Nama/Waktu)</label>
+                                    <input type="text" id="cap-detail" placeholder="Contoh: Ananda Siti Nurhaliza (Kelas VIII-A)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                                </div>
+                                <button onclick="generateCaption()" class="w-full py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold rounded-xl text-sm transition shadow-sm">
+                                    <i class="fa-solid fa-bolt mr-1"></i> Buat Caption Sekarang
+                                </button>
+
+                                <div class="pt-2">
+                                    <div class="flex items-center justify-between mb-1">
+                                        <span class="text-xs font-semibold text-slate-600">Hasil Caption:</span>
+                                        <button onclick="copyGeneratedCaption()" class="text-xs font-semibold text-madrasah-600 hover:underline flex items-center gap-1">
+                                            <i class="fa-regular fa-copy"></i> Salin Teks
+                                        </button>
+                                    </div>
+                                    <textarea id="cap-output" rows="7" class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 leading-relaxed focus:outline-none" placeholder="Hasil draf caption lengkap dengan tagar MTs Tonjongsari akan muncul di sini..."></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== 4. KEMITRAAN & MOU SECTION ==================== -->
+                <section id="tab-kemitraan" class="tab-content hidden space-y-6">
+                    <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                            <div>
+                                <h3 class="font-display font-bold text-lg text-slate-900">Database Kemitraan & Stakeholder (MoU)</h3>
+                                <p class="text-xs text-slate-500">Jejaring kerja sama dengan Puskesmas, Polsek, Koramil, KUA, SMA/SMK/MA, dan Komite</p>
+                            </div>
+                            <button onclick="openMitraModal()" class="px-4 py-2.5 bg-madrasah-700 hover:bg-madrasah-800 text-white rounded-xl text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition">
+                                <i class="fa-solid fa-plus"></i> Tambah Mitra / MoU
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="mitra-grid">
+                            <!-- Injected via JS -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== 5. BUKU TAMU DIGITAL SECTION ==================== -->
+                <section id="tab-bukutamu" class="tab-content hidden space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Form Pencatatan Tamu -->
+                        <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm h-fit">
+                            <h3 class="font-display font-bold text-base text-slate-900 mb-1">Registrasi Tamu Baru</h3>
+                            <p class="text-xs text-slate-500 mb-4">Catat kunjungan dinas, wali murid, maupun masyarakat umum</p>
+
+                            <form id="form-tamu" onsubmit="saveTamu(event)" class="space-y-3.5">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap Tamu *</label>
+                                    <input type="text" id="tamu-nama" required placeholder="Nama beserta gelar" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-madrasah-600">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Asal Instansi / Alamat *</label>
+                                    <input type="text" id="tamu-instansi" required placeholder="Contoh: Pengawas Kemenag / Wali Murid VII-B" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-madrasah-600">
+                                </div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal *</label>
+                                        <input type="date" id="tamu-tanggal" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-madrasah-600">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 mb-1">No. HP / WA</label>
+                                        <input type="text" id="tamu-hp" placeholder="08..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-madrasah-600">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Menemui *</label>
+                                    <select id="tamu-tujuan" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-madrasah-600">
+                                        <option value="Kepala Madrasah">Kepala Madrasah</option>
+                                        <option value="Wakamad Humas">Wakamad Humas</option>
+                                        <option value="Wakamad Kurikulum">Wakamad Kurikulum</option>
+                                        <option value="Wakamad Kesiswaan">Wakamad Kesiswaan</option>
+                                        <option value="Kepala Tata Usaha">Kepala Tata Usaha (TU)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Keperluan Kunjungan *</label>
+                                    <textarea id="tamu-keperluan" required rows="2" placeholder="Jelaskan maksud kunjungan..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-madrasah-600"></textarea>
+                                </div>
+                                <button type="submit" class="w-full py-2.5 bg-madrasah-700 hover:bg-madrasah-800 text-white font-semibold rounded-xl text-sm transition shadow-sm">
+                                    <i class="fa-solid fa-check-circle mr-1"></i> Simpan ke Buku Tamu
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Daftar Kunjungan Tamu -->
+                        <div class="lg:col-span-2 bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                                <div>
+                                    <h3 class="font-display font-bold text-lg text-slate-900">Log Kunjungan Tamu Madrasah</h3>
+                                    <p class="text-xs text-slate-500">Rekapitulasi tamu yang hadir di MTs Tonjongsari</p>
+                                </div>
+                                <button onclick="printTamuReport()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold flex items-center gap-2 transition self-start">
+                                    <i class="fa-solid fa-print"></i> Cetak Rekap Tamu
+                                </button>
+                            </div>
+
+                            <div class="overflow-x-auto rounded-xl border border-slate-200">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold uppercase text-slate-600">
+                                            <th class="py-3 px-4">Waktu & Tamu</th>
+                                            <th class="py-3 px-4">Tujuan & Keperluan</th>
+                                            <th class="py-3 px-4">Status</th>
+                                            <th class="py-3 px-4 text-right">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tamu-table-body" class="divide-y divide-slate-100 text-sm">
+                                        <!-- Injected via JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== 6. PENGADUAN & ASPIRASI SECTION ==================== -->
+                <section id="tab-aspirasi" class="tab-content hidden space-y-6">
+                    <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                            <div>
+                                <h3 class="font-display font-bold text-lg text-slate-900">Kotak Aspirasi, Saran & Layanan Informasi</h3>
+                                <p class="text-xs text-slate-500">Tindak lanjuti masukan dari orang tua siswa, komite, maupun masyarakat sekitar</p>
+                            </div>
+                            <button onclick="openAspirasiModal()" class="px-4 py-2.5 bg-madrasah-700 hover:bg-madrasah-800 text-white rounded-xl text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition">
+                                <i class="fa-solid fa-plus"></i> Catat Aspirasi Masuk
+                            </button>
+                        </div>
+
+                        <div id="aspirasi-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Injected via JS -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== 7. GENERATOR SURAT RESMI SECTION ==================== -->
+                <section id="tab-surat" class="tab-content hidden space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <!-- Form Editor Surat -->
+                        <div class="lg:col-span-5 bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm h-fit space-y-4">
+                            <div>
+                                <h3 class="font-display font-bold text-lg text-slate-900">Generator Surat Resmi Humas</h3>
+                                <p class="text-xs text-slate-500">Pilih jenis template surat berkop resmi MTs Tonjongsari</p>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Jenis Template Surat</label>
+                                <select id="surat-template" onchange="applySuratTemplate()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium bg-slate-50 focus:outline-none focus:border-madrasah-600">
+                                    <option value="undangan_komite">1. Surat Undangan Rapat Komite / Wali Murid</option>
+                                    <option value="permohonan_mou">2. Surat Permohonan Kerja Sama / MoU Instansi</option>
+                                    <option value="surat_tugas">3. Surat Tugas Liputan / Kunjungan Humas</option>
+                                    <option value="siaran_pers">4. Siaran Pers (Press Release) Kegiatan</option>
+                                </select>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor Surat</label>
+                                    <input type="text" id="surat-nomor" oninput="updateSuratPreview()" value="B-142/Mts.10.06.45/HM.01/12/2026" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Surat</label>
+                                    <input type="text" id="surat-tanggal" oninput="updateSuratPreview()" value="03 Desember 2026" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Perihal / Hal</label>
+                                <input type="text" id="surat-perihal" oninput="updateSuratPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Kepada Yth. (Penerima)</label>
+                                <textarea id="surat-kepada" rows="2" oninput="updateSuratPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"></textarea>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Isi Pokok Surat</label>
+                                <textarea id="surat-isi" rows="7" oninput="updateSuratPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs leading-relaxed"></textarea>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Penandatangan</label>
+                                    <input type="text" id="surat-ttd-nama" oninput="updateSuratPreview()" value="Drs. H. Abdul Rohman, M.Pd." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Jabatan / NIP</label>
+                                    <input type="text" id="surat-ttd-jabatan" oninput="updateSuratPreview()" value="Kepala MTs Tonjongsari" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                                </div>
+                            </div>
+
+                            <button onclick="window.print()" class="w-full py-3 bg-madrasah-700 hover:bg-madrasah-800 text-white font-bold rounded-xl text-sm flex items-center justify-center gap-2 shadow-md transition">
+                                <i class="fa-solid fa-print"></i> Cetak Surat / Simpan PDF
+                            </button>
+                        </div>
+
+                        <!-- Live Paper Preview (Printable Area) -->
+                        <div class="lg:col-span-7">
+                            <div class="bg-slate-200/70 p-4 sm:p-6 rounded-2xl border border-slate-300/80 overflow-x-auto">
+                                <div id="print-area" class="bg-white w-full min-w-[600px] max-w-[794px] mx-auto p-10 sm:p-12 shadow-lg text-slate-900 font-serif">
+                                    <!-- KOP SURAT RESMI MTS TONJONGSARI -->
+                                    <div class="border-b-4 border-double border-slate-900 pb-4 mb-6 flex items-center gap-4">
+                                        <div class="w-20 h-20 rounded-full border-2 border-madrasah-800 flex flex-col items-center justify-center text-madrasah-800 shrink-0 p-1 text-center">
+                                            <i class="fa-solid fa-mosque text-2xl"></i>
+                                            <span class="text-[8px] font-sans font-extrabold leading-tight mt-1">KEMENAG RI</span>
+                                        </div>
+                                        <div class="text-center flex-1">
+                                            <p class="text-xs font-bold tracking-wider uppercase">Kementerian Agama Republik Indonesia</p>
+                                            <p class="text-xs font-bold uppercase">Kantor Kementerian Agama Kabupaten Tasikmalaya</p>
+                                            <h1 class="text-xl font-extrabold uppercase tracking-wide text-madrasah-900 mt-0.5">MADRASAH TSANAWIYAH TONJONGSARI</h1>
+                                            <p class="text-[11px] font-sans text-slate-700 mt-1">NSM: 121232060045 • NPSN: 20278412 • Terakreditasi A</p>
+                                            <p class="text-[11px] font-sans text-slate-600">Jl. Raya Tonjongsari No. 45, Desa Tonjongsari, Kec. Cikalong, Kab. Tasikmalaya 46195</p>
+                                            <p class="text-[10px] font-sans text-slate-500">Email: humas@mtstonjongsari.sch.id | Website: www.mtstonjongsari.sch.id</p>
+                                        </div>
+                                    </div>
+
+                                    <!-- Metadata Surat -->
+                                    <div class="flex justify-between items-start text-sm mb-6">
+                                        <table class="text-sm">
+                                            <tr>
+                                                <td class="pr-3 py-0.5">Nomor</td>
+                                                <td class="pr-2">:</td>
+                                                <td id="prev-nomor" class="font-medium">B-142/Mts.10.06.45/HM.01/12/2026</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="pr-3 py-0.5">Lampiran</td>
+                                                <td class="pr-2">:</td>
+                                                <td>1 (Satu) Berkas</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="pr-3 py-0.5">Perihal</td>
+                                                <td class="pr-2">:</td>
+                                                <td id="prev-perihal" class="font-bold underline">Undangan Rapat Koordinasi Komite Madrasah</td>
+                                            </tr>
+                                        </table>
+                                        <div class="text-right">
+                                            <p>Tasikmalaya, <span id="prev-tanggal">03 Desember 2026</span></p>
+                                        </div>
+                                    </div>
+
+                                    <!-- Tujuan Surat -->
+                                    <div class="mb-6 text-sm">
+                                        <p>Kepada Yth.</p>
+                                        <p id="prev-kepada" class="font-bold whitespace-pre-line">Bapak/Ibu Pengurus Komite Madrasah & Orang Tua/Wali Siswa&#10;MTs Tonjongsari&#10;di Tempat</p>
+                                    </div>
+
+                                    <!-- Salam & Isi -->
+                                    <div class="text-sm leading-relaxed space-y-3 text-justify">
+                                        <p class="italic font-semibold">Assalamu'alaikum Warahmatullahi Wabarakatuh.</p>
+                                        <div id="prev-isi" class="whitespace-pre-line"></div>
+                                        <p class="italic font-semibold pt-2">Wassalamu'alaikum Warahmatullahi Wabarakatuh.</p>
+                                    </div>
+
+                                    <!-- Tanda Tangan -->
+                                    <div class="mt-10 flex justify-between items-end text-sm">
+                                        <div class="text-xs text-slate-600">
+                                            <p class="font-semibold">Tembusan disampaikan kepada Yth:</p>
+                                            <ol class="list-decimal list-inside mt-1">
+                                                <li>Ketua Komite MTs Tonjongsari</li>
+                                                <li>Arsip Wakamad Humas</li>
+                                            </ol>
+                                        </div>
+                                        <div class="text-center min-w-[210px]">
+                                            <p>Mengetahui,</p>
+                                            <p id="prev-ttd-jabatan" class="font-semibold">Kepala MTs Tonjongsari</p>
+                                            <div class="h-16"></div>
+                                            <p id="prev-ttd-nama" class="font-bold underline">Drs. H. Abdul Rohman, M.Pd.</p>
+                                            <p class="text-xs">NIP. 19710814 199803 1 004</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- ==================== MODALS FOR CRUD ==================== -->
+
+    <!-- Modal Agenda -->
+    <div id="modal-agenda" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-100">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                <h3 class="font-display font-bold text-lg text-slate-900" id="modal-agenda-title">Tambah Agenda Humas</h3>
+                <button onclick="closeModal('modal-agenda')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="form-agenda" onsubmit="saveAgenda(event)" class="space-y-3.5">
+                <input type="hidden" id="agenda-id">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Program / Kegiatan *</label>
+                    <input type="text" id="agenda-nama" required placeholder="Contoh: Rapat Pleno Komite Awal Tahun" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori *</label>
+                        <select id="agenda-kategori" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                            <option value="Rapat Komite">Rapat Komite</option>
+                            <option value="Sosialisasi PPDB">Sosialisasi PPDB</option>
+                            <option value="PHBI / PHBN">PHBI / PHBN</option>
+                            <option value="Studi Banding">Studi Banding</option>
+                            <option value="Bakti Sosial">Bakti Sosial</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Pelaksanaan *</label>
+                        <input type="date" id="agenda-tanggal" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Lokasi *</label>
+                        <input type="text" id="agenda-lokasi" required placeholder="Aula MTs Tonjongsari" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Status *</label>
+                        <select id="agenda-status" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                            <option value="Terjadwal">Terjadwal</option>
+                            <option value="Berjalan">Berjalan</option>
+                            <option value="Terlaksana">Terlaksana</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Sasaran / Peserta</label>
+                    <input type="text" id="agenda-sasaran" placeholder="Contoh: Pengurus Komite & Wali Murid Kelas VII-IX" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('modal-agenda')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Batal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-madrasah-700 hover:bg-madrasah-800 text-white">Simpan Agenda</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Publikasi -->
+    <div id="modal-publikasi" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-100">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                <h3 class="font-display font-bold text-lg text-slate-900">Tambah Konten Publikasi</h3>
+                <button onclick="closeModal('modal-publikasi')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="form-publikasi" onsubmit="savePublikasi(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Berita / Konten *</label>
+                    <input type="text" id="pub-judul" required placeholder="Contoh: Liputan Peringatan Maulid Nabi SAW" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Platform Media *</label>
+                        <select id="pub-platform" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                            <option value="Website">Website Madrasah</option>
+                            <option value="Instagram">Instagram (@mtstonjongsari)</option>
+                            <option value="YouTube">YouTube (MTs Tonjongsari TV)</option>
+                            <option value="TikTok">TikTok (@mtstonjongsari.official)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Tayang *</label>
+                        <input type="date" id="pub-tanggal" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Status Publikasi</label>
+                        <select id="pub-status" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                            <option value="Terbit">Sudah Terbit</option>
+                            <option value="Draft">Draft / Penyuntingan</option>
+                            <option value="Terjadwal">Terjadwal Posting</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tautan / Link Konten</label>
+                        <input type="url" id="pub-link" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('modal-publikasi')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Batal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-madrasah-700 hover:bg-madrasah-800 text-white">Simpan Konten</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Mitra -->
+    <div id="modal-mitra" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-100">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                <h3 class="font-display font-bold text-lg text-slate-900">Tambah Kemitraan / MoU</h3>
+                <button onclick="closeModal('modal-mitra')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="form-mitra" onsubmit="saveMitra(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Instansi / Lembaga Mitra *</label>
+                    <input type="text" id="mitra-nama" required placeholder="Contoh: UPTD Puskesmas Cikalong" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Bidang Kerja Sama *</label>
+                        <input type="text" id="mitra-bidang" required placeholder="UKS & Kesehatan Remaja" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor MoU</label>
+                        <input type="text" id="mitra-mou" placeholder="MoU/012/MTs-TS/2026" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Berlaku Hingga *</label>
+                        <input type="date" id="mitra-berlaku" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
+                        <select id="mitra-status" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                            <option value="Aktif">Aktif</option>
+                            <option value="Perpanjangan">Proses Perpanjangan</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama & Kontak PIC Mitra</label>
+                    <input type="text" id="mitra-pic" placeholder="dr. Siti Aminah (0812-xxxx-xxxx)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('modal-mitra')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Batal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-madrasah-700 hover:bg-madrasah-800 text-white">Simpan Mitra</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Aspirasi -->
+    <div id="modal-aspirasi" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-100">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                <h3 class="font-display font-bold text-lg text-slate-900">Catat Aspirasi / Pengaduan Masyarakat</h3>
+                <button onclick="closeModal('modal-aspirasi')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="form-aspirasi" onsubmit="saveAspirasi(event)" class="space-y-3.5">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Pengirim *</label>
+                        <input type="text" id="asp-nama" required placeholder="Nama Wali Murid / Warga" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori *</label>
+                        <select id="asp-kategori" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                            <option value="Saran Akademik & Kesiswaan">Saran Akademik & Kesiswaan</option>
+                            <option value="Sarana & Prasarana">Sarana & Prasarana</option>
+                            <option value="Layanan PPDB & Informasi">Layanan PPDB & Informasi</option>
+                            <option value="Hubungan Lingkungan">Hubungan Lingkungan</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Isi Aspirasi / Pertanyaan *</label>
+                    <textarea id="asp-pesan" required rows="3" placeholder="Tuliskan masukan atau pertanyaan yang diterima..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggapan Resmi Humas (Opsional)</label>
+                    <textarea id="asp-tanggapan" rows="2" placeholder="Isi jawaban/tindak lanjut jika sudah ditangani..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm"></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('modal-aspirasi')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Batal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-madrasah-700 hover:bg-madrasah-800 text-white">Simpan Aspirasi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // ==================== DEFAULT DEMO DATA MTS TONJONGSARI ====================
+        const DEFAULT_DATA = {
+            agenda: [
+                {
+                    id: 'ag-1',
+                    nama: 'Rapat Pleno Komite & Sosialisasi Program Semester Genap',
+                    kategori: 'Rapat Komite',
+                    tanggal: '2026-12-12',
+                    lokasi: 'Aula Utama MTs Tonjongsari',
+                    sasaran: 'Pengurus Komite & Wali Murid Kelas VII-IX',
+                    status: 'Terjadwal'
+                },
+                {
+                    id: 'ag-2',
+                    nama: 'Roadshow Sosialisasi PPDB Gelombang 1 ke SD/MI Sekitar',
+                    kategori: 'Sosialisasi PPDB',
+                    tanggal: '2026-12-16',
+                    lokasi: 'SDN Tonjongsari 1, SDN Tonjongsari 2 & MI Al-Huda',
+                    sasaran: 'Siswa Kelas VI SD/MI Wilayah Kec. Cikalong',
+                    status: 'Berjalan'
+                },
+                {
+                    id: 'ag-3',
+                    nama: 'Peringatan Hari Amal Bakti (HAB) Kemenag & Santunan Yatim',
+                    kategori: 'PHBI / PHBN',
+                    tanggal: '2027-01-03',
+                    lokasi: 'Lapangan Upacara MTs Tonjongsari',
+                    sasaran: 'Seluruh Warga Madrasah & Tokoh Masyarakat Desa Tonjongsari',
+                    status: 'Terjadwal'
+                },
+                {
+                    id: 'ag-4',
+                    nama: 'Bakti Sosial & Pemeriksaan Kesehatan Gratis Bersama Puskesmas',
+                    kategori: 'Bakti Sosial',
+                    tanggal: '2026-11-18',
+                    lokasi: 'Halaman MTs & Kantor Desa Tonjongsari',
+                    sasaran: 'Masyarakat Umum Desa Tonjongsari',
+                    status: 'Terlaksana'
+                },
+                {
+                    id: 'ag-5',
+                    nama: 'Studi Banding Pengelolaan Madrasah Digital & Adiwiyata',
+                    kategori: 'Studi Banding',
+                    tanggal: '2026-10-24',
+                    lokasi: 'MTsN 1 Tasikmalaya',
+                    sasaran: 'Jajaran Wakamad & Staf Tata Usaha',
+                    status: 'Terlaksana'
+                }
+            ],
+            publikasi: [
+                {
+                    id: 'pub-1',
+                    judul: 'MTs Tonjongsari Raih Juara Umum Porseni Tingkat KKM Wilayah Selatan',
+                    platform: 'Website',
+                    tanggal: '2026-11-28',
+                    status: 'Terbit',
+                    link: 'https://mtstonjongsari.sch.id/berita/juara-umum-porseni-2026'
+                },
+                {
+                    id: 'pub-2',
+                    judul: 'Reels: Keseruan Kegiatan Ekstrakurikuler Pramuka & Hadroh MTs Tonjongsari',
+                    platform: 'Instagram',
+                    tanggal: '2026-12-01',
+                    status: 'Terbit',
+                    link: 'https://instagram.com/mtstonjongsari'
+                },
+                {
+                    id: 'pub-3',
+                    judul: 'Profil Resmi MTs Tonjongsari Tahun Pelajaran 2026/2027 (HD)',
+                    platform: 'YouTube',
+                    tanggal: '2026-12-05',
+                    status: 'Terjadwal',
+                    link: 'https://youtube.com/@mtstonjongsaritv'
+                },
+                {
+                    id: 'pub-4',
+                    judul: 'Vlog Sehari Menjadi Santri & Siswa Berprestasi di MTs Tonjongsari',
+                    platform: 'TikTok',
+                    tanggal: '2026-12-08',
+                    status: 'Draft',
+                    link: ''
+                }
+            ],
+            mitra: [
+                {
+                    id: 'mt-1',
+                    nama: 'UPTD Puskesmas Cikalong',
+                    bidang: 'Pembinaan UKS, Screening Kesehatan & Imunisasi Remaja',
+                    mou: 'MoU/004/MTs-TS/VII/2026',
+                    berlaku: '2028-07-15',
+                    status: 'Aktif',
+                    pic: 'dr. Hj. Rina Marlina (0813-2345-6789)'
+                },
+                {
+                    id: 'mt-2',
+                    nama: 'Polsek Cikalong & Koramil 1219/Cikalong',
+                    bidang: 'Penyuluhan Anti-Perundungan (Bullying), Bahaya Narkoba & PBB',
+                    mou: 'MoU/007/MTs-TS/VIII/2026',
+                    berlaku: '2027-08-17',
+                    status: 'Aktif',
+                    pic: 'Aipda Dedi Supriadi (0852-9876-5432)'
+                },
+                {
+                    id: 'mt-3',
+                    nama: 'KUA Kecamatan Cikalong',
+                    bidang: 'Bimbingan Manasik Haji Siswa & Penyuluhan Remaja Islami',
+                    mou: 'MoU/009/MTs-TS/IX/2026',
+                    berlaku: '2028-09-01',
+                    status: 'Aktif',
+                    pic: 'H. Cecep Saepuloh, S.Ag. (0821-1122-3344)'
+                },
+                {
+                    id: 'mt-4',
+                    nama: 'Pemerintah Desa Tonjongsari',
+                    bidang: 'Sinergi Kegiatan Sosial Keagamaan & Keamanan Lingkungan Madrasah',
+                    mou: 'MoU/001/MTs-TS/I/2026',
+                    berlaku: '2027-12-31',
+                    status: 'Aktif',
+                    pic: 'Bpk. Undang Suryana - Kades (0853-4455-6677)'
+                },
+                {
+                    id: 'mt-5',
+                    nama: 'MAN 3 Tasikmalaya & SMKN Cikalong',
+                    bidang: 'Jalur Penelusuran Minat Bakat & Studi Lanjut Lulusan MTs',
+                    mou: 'MoU/011/MTs-TS/X/2026',
+                    berlaku: '2027-06-30',
+                    status: 'Aktif',
+                    pic: 'Wakamad Humas Mitra (0812-8899-0011)'
+                }
+            ],
+            tamu: [
+                {
+                    id: 'tm-1',
+                    nama: 'Drs. H. Enjang Sudrajat, M.Pd.',
+                    instansi: 'Pengawas Bina Kemenag Kab. Tasikmalaya',
+                    tanggal: '2026-12-02',
+                    hp: '0813-2011-4455',
+                    tujuan: 'Kepala Madrasah',
+                    keperluan: 'Supervisi Manajerial & Evaluasi Program Kehumasan Akhir Semester',
+                    status: 'Selesai'
+                },
+                {
+                    id: 'tm-2',
+                    nama: 'Ibu Siti Komariah',
+                    instansi: 'Wali Murid Kelas VIII-A (Kp. Babakan)',
+                    tanggal: '2026-12-03',
+                    hp: '0857-9900-1122',
+                    tujuan: 'Wakamad Humas',
+                    keperluan: 'Konsultasi pengajuan KIP dan informasi jadwal pembagian rapor',
+                    status: 'Selesai'
+                },
+                {
+                    id: 'tm-3',
+                    nama: 'Bpk. Rahmat Hidayat, S.Kom.',
+                    instansi: 'Tim IT KKM MTs Wilayah Selatan',
+                    tanggal: '2026-12-03',
+                    hp: '0822-3344-5566',
+                    tujuan: 'Wakamad Humas',
+                    keperluan: 'Sinkronisasi portal berita madrasah dan persiapan publikasi PPDB bersama',
+                    status: 'Diterima'
+                }
+            ],
+            aspirasi: [
+                {
+                    id: 'asp-1',
+                    nama: 'H. Tatang Kosasih (Wali Murid IX-B)',
+                    kategori: 'Sarana & Prasarana',
+                    tanggal: '2026-11-30',
+                    pesan: 'Mohon penambahan kanopi atau tempat berteduh di area gerbang penjemputan siswa agar saat hujan anak-anak tidak kehujanan menunggu jemputan.',
+                    tanggapan: 'Terima kasih atas masukannya Pak Haji. Usulan ini sudah kami sampaikan ke Kepala Madrasah dan Komite untuk diagendakan pada rapat pleno tanggal 12 Desember 2026.',
+                    status: 'Dijawab'
+                },
+                {
+                    id: 'asp-2',
+                    nama: 'Ibu Neni Rohaeni (Masyarakat Desa Tonjongsari)',
+                    kategori: 'Layanan PPDB & Informasi',
+                    tanggal: '2026-12-02',
+                    pesan: 'Kapan pendaftaran PPDB jalur prestasi tahfidz dibuka untuk tahun ajaran baru? Anak kami ingin mendaftar ke MTs Tonjongsari.',
+                    tanggapan: '',
+                    status: 'Menunggu'
+                },
+                {
+                    id: 'asp-3',
+                    nama: 'Bpk. Asep Saepudin (Wali Murid VII-C)',
+                    kategori: 'Saran Akademik & Kesiswaan',
+                    tanggal: '2026-12-03',
+                    pesan: 'Sangat mengapresiasi kegiatan pembiasaan shalat dhuha berjamaah dan setoran hafalan pagi. Mohon jadwal ekstrakurikuler futsal diinformasikan rutin di grup wali murid.',
+                    tanggapan: '',
+                    status: 'Menunggu'
+                }
+            ]
+        };
+
+        // State Management
+        let appData = JSON.parse(localStorage.getItem('sim_humas_mts_tonjongsari')) || JSON.parse(JSON.stringify(DEFAULT_DATA));
+        let currentPubFilter = 'Semua';
+        let humasChartInstance = null;
+
+        function saveDataToStorage() {
+            localStorage.setItem('sim_humas_mts_tonjongsari', JSON.stringify(appData));
+            updateDashboardKPIs();
+            updateAspirasiBadge();
+        }
+
+        // ==================== NAVIGATION & UI HELPERS ====================
+        const pageMeta = {
+            dashboard: { title: 'Dashboard Ringkasan Humas', subtitle: 'Madrasah Tsanawiyah Tonjongsari • Kec. Cikalong, Kab. Tasikmalaya' },
+            agenda: { title: 'Program Kerja & Agenda Humas', subtitle: 'Perencanaan, pelaksanaan, dan evaluasi kegiatan hubungan masyarakat' },
+            publikasi: { title: 'Publikasi & Media Sosial Madrasah', subtitle: 'Manajemen konten digital, liputan kegiatan, dan generator caption' },
+            kemitraan: { title: 'Kemitraan & Stakeholder (MoU)', subtitle: 'Database kerja sama lintas instansi, komite, dan lembaga mitra' },
+            bukutamu: { title: 'Buku Tamu Digital & Kunjungan', subtitle: 'Pencatatan tamu dinas, wali murid, dan masyarakat secara tertib' },
+            aspirasi: { title: 'Aspirasi, Pengaduan & Layanan Informasi', subtitle: 'Sarana komunikasi dua arah antara madrasah dan masyarakat' },
+            surat: { title: 'Generator Surat & Dokumen Resmi', subtitle: 'Pembuatan surat dinas kehumasan berkop resmi MTs Tonjongsari siap cetak' }
+        };
+
+        function switchTab(tabId) {
+            // Update active section
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+            // Update sidebar button styling
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                const isTarget = btn.dataset.tab === tabId;
+                const icon = btn.querySelector('i');
+                if (isTarget) {
+                    btn.className = 'nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all bg-madrasah-800 text-white shadow-sm border-l-4 border-gold-400 justify-between';
+                    if (icon) {
+                        icon.classList.remove('text-madrasah-400');
+                        icon.classList.add('text-gold-400');
+                    }
+                } else {
+                    btn.className = 'nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-madrasah-100 hover:bg-madrasah-800/60 hover:text-white transition-all justify-between';
+                    if (icon) {
+                        icon.classList.remove('text-gold-400');
+                        icon.classList.add('text-madrasah-400');
+                    }
+                }
+            });
+
+            // Update header titles
+            if (pageMeta[tabId]) {
+                document.getElementById('page-title').textContent = pageMeta[tabId].title;
+                document.getElementById('page-subtitle').textContent = pageMeta[tabId].subtitle;
+            }
+
+            // Close mobile sidebar if open
+            closeMobileSidebar();
+
+            // Refresh specific views
+            if (tabId === 'dashboard') {
+                updateDashboardKPIs();
+                renderChart();
+            }
+        }
+
+        // Attach navigation listeners
+        document.querySelectorAll('.nav-item').forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        // Mobile Sidebar Controls
+        const sidebar = document.getElementById('sidebar');
+        const backdrop = document.getElementById('sidebar-backdrop');
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            sidebar.classList.remove('-translate-x-full');
+            backdrop.classList.remove('hidden');
+        });
+        function closeMobileSidebar() {
+            sidebar.classList.add('-translate-x-full');
+            backdrop.classList.add('hidden');
+        }
+        document.getElementById('close-sidebar-btn').addEventListener('click', closeMobileSidebar);
+        backdrop.addEventListener('click', closeMobileSidebar);
+
+        // Toast Notification
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgClass = type === 'success' ? 'bg-madrasah-800 text-white border-madrasah-600' : 'bg-amber-600 text-white border-amber-500';
+            const iconClass = type === 'success' ? 'fa-circle-check text-gold-400' : 'fa-circle-info text-white';
+
+            toast.className = `${bgClass} border px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 text-sm font-medium transform transition-all duration-300 translate-y-2 opacity-0`;
+            toast.innerHTML = `<i class="fa-solid ${iconClass}"></i><span>${message}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Custom Confirm Dialog
+        function customConfirm(title, message, onConfirm) {
+            const modal = document.getElementById('confirm-modal');
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            const okBtn = document.getElementById('confirm-ok');
+            const cancelBtn = document.getElementById('confirm-cancel');
+
+            const cleanup = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                okBtn.onclick = null;
+                cancelBtn.onclick = null;
+            };
+
+            okBtn.onclick = () => {
+                cleanup();
+                onConfirm();
+            };
+            cancelBtn.onclick = cleanup;
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        function formatDateIndo(dateStr) {
+            if (!dateStr) return '-';
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return dateStr;
+            return `${parts[2]} ${months[parseInt(parts[1], 10) - 1]} ${parts[0]}`;
+        }
+
+        // ==================== 1. DASHBOARD & CHARTS ====================
+        function updateDashboardKPIs() {
+            const totalAgenda = appData.agenda.length;
+            const terlaksana = appData.agenda.filter(a => a.status === 'Terlaksana').length;
+            document.getElementById('kpi-agenda').textContent = totalAgenda;
+            document.getElementById('kpi-agenda-sub').textContent = `${terlaksana} Terlaksana`;
+
+            const totalPub = appData.publikasi.length;
+            const terbit = appData.publikasi.filter(p => p.status === 'Terbit').length;
+            document.getElementById('kpi-publikasi').textContent = totalPub;
+            document.getElementById('kpi-publikasi-sub').textContent = `${terbit} Terbit`;
+
+            const totalMitra = appData.mitra.length;
+            const aktif = appData.mitra.filter(m => m.status === 'Aktif').length;
+            document.getElementById('kpi-mitra').textContent = totalMitra;
+            document.getElementById('kpi-mitra-sub').textContent = `${aktif} Aktif`;
+
+            document.getElementById('kpi-tamu').textContent = appData.tamu.length;
+
+            // Render Upcoming Agenda on Dashboard
+            const upcomingContainer = document.getElementById('dashboard-upcoming-list');
+            const upcoming = appData.agenda
+                .filter(a => a.status !== 'Terlaksana')
+                .sort((a, b) => a.tanggal.localeCompare(b.tanggal))
+                .slice(0, 4);
+
+            if (upcoming.length === 0) {
+                upcomingContainer.innerHTML = `<p class="text-xs text-slate-400 text-center py-8">Semua agenda telah terlaksana.</p>`;
+            } else {
+                upcomingContainer.innerHTML = upcoming.map(item => `
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 hover:border-madrasah-300 transition">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-madrasah-100 text-madrasah-800">${item.kategori}</span>
+                            <span class="text-[11px] font-semibold text-amber-600"><i class="fa-regular fa-calendar mr-1"></i>${formatDateIndo(item.tanggal)}</span>
+                        </div>
+                        <h4 class="text-xs font-bold text-slate-800 line-clamp-2 leading-snug">${item.nama}</h4>
+                        <p class="text-[11px] text-slate-500 mt-1"><i class="fa-solid fa-location-dot text-slate-400 mr-1"></i>${item.lokasi}</p>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function renderChart() {
+            const ctx = document.getElementById('humasChart');
+            if (!ctx) return;
+
+            if (humasChartInstance) {
+                humasChartInstance.destroy();
+            }
+
+            humasChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'],
+                    datasets: [
+                        {
+                            label: 'Kegiatan & Rapat Humas',
+                            data: [4, 6, 3, 5, 4, appData.agenda.length],
+                            backgroundColor: '#059669',
+                            borderRadius: 6,
+                        },
+                        {
+                            label: 'Publikasi Media & Berita',
+                            data: [6, 9, 5, 7, 8, appData.publikasi.length + 3],
+                            backgroundColor: '#f59e0b',
+                            borderRadius: 6,
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                usePointStyle: true,
+                                font: { family: 'Inter', size: 12 }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 2, font: { family: 'Inter', size: 11 } },
+                            grid: { color: '#f1f5f9' }
+                        },
+                        x: {
+                            ticks: { font: { family: 'Inter', size: 11 } },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ==================== 2. AGENDA & PROGRAM KERJA ====================
+        function renderAgenda() {
+            const search = document.getElementById('search-agenda').value.toLowerCase();
+            const katFilter = document.getElementById('filter-agenda-kategori').value;
+            const statusFilter = document.getElementById('filter-agenda-status').value;
+
+            const filtered = appData.agenda.filter(item => {
+                const matchText = item.nama.toLowerCase().includes(search) || item.lokasi.toLowerCase().includes(search) || (item.sasaran && item.sasaran.toLowerCase().includes(search));
+                const matchKat = katFilter === 'Semua' || item.kategori === katFilter;
+                const matchStatus = statusFilter === 'Semua' || item.status === statusFilter;
+                return matchText && matchKat && matchStatus;
+            });
+
+            const tbody = document.getElementById('agenda-table-body');
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400 text-sm">Tidak ada agenda humas yang sesuai filter.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(item => {
+                let statusBadge = '';
+                if (item.status === 'Terlaksana') statusBadge = '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Terlaksana</span>';
+                else if (item.status === 'Berjalan') statusBadge = '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Berjalan</span>';
+                else statusBadge = '<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">Terjadwal</span>';
+
+                return `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-3.5 px-4">
+                            <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-madrasah-700 bg-madrasah-50 px-2 py-0.5 rounded mb-1">${item.kategori}</span>
+                            <p class="font-semibold text-slate-800">${item.nama}</p>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <p class="font-medium text-slate-700 text-xs"><i class="fa-regular fa-calendar text-madrasah-600 mr-1.5"></i>${formatDateIndo(item.tanggal)}</p>
+                            <p class="text-xs text-slate-500 mt-0.5"><i class="fa-solid fa-location-dot text-slate-400 mr-1.5"></i>${item.lokasi}</p>
+                        </td>
+                        <td class="py-3.5 px-4 text-xs text-slate-600">${item.sasaran || '-'}</td>
+                        <td class="py-3.5 px-4">${statusBadge}</td>
+                        <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                            <button onclick="editAgenda('${item.id}')" class="p-2 text-slate-500 hover:text-madrasah-700 hover:bg-madrasah-50 rounded-lg transition" title="Edit">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </button>
+                            <button onclick="deleteAgenda('${item.id}')" class="p-2 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition" title="Hapus">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function openAgendaModal() {
+            document.getElementById('form-agenda').reset();
+            document.getElementById('agenda-id').value = '';
+            document.getElementById('modal-agenda-title').textContent = 'Tambah Agenda Humas';
+            openModal('modal-agenda');
+        }
+
+        function editAgenda(id) {
+            const item = appData.agenda.find(a => a.id === id);
+            if (!item) return;
+            document.getElementById('agenda-id').value = item.id;
+            document.getElementById('agenda-nama').value = item.nama;
+            document.getElementById('agenda-kategori').value = item.kategori;
+            document.getElementById('agenda-tanggal').value = item.tanggal;
+            document.getElementById('agenda-lokasi').value = item.lokasi;
+            document.getElementById('agenda-status').value = item.status;
+            document.getElementById('agenda-sasaran').value = item.sasaran || '';
+            document.getElementById('modal-agenda-title').textContent = 'Edit Agenda Humas';
+            openModal('modal-agenda');
+        }
+
+        function saveAgenda(e) {
+            e.preventDefault();
+            const id = document.getElementById('agenda-id').value;
+            const payload = {
+                id: id || 'ag-' + Date.now(),
+                nama: document.getElementById('agenda-nama').value,
+                kategori: document.getElementById('agenda-kategori').value,
+                tanggal: document.getElementById('agenda-tanggal').value,
+                lokasi: document.getElementById('agenda-lokasi').value,
+                status: document.getElementById('agenda-status').value,
+                sasaran: document.getElementById('agenda-sasaran').value
+            };
+
+            if (id) {
+                const idx = appData.agenda.findIndex(a => a.id === id);
+                if (idx !== -1) appData.agenda[idx] = payload;
+                showToast('Agenda humas berhasil diperbarui!');
+            } else {
+                appData.agenda.unshift(payload);
+                showToast('Agenda baru berhasil ditambahkan!');
+            }
+
+            saveDataToStorage();
+            renderAgenda();
+            closeModal('modal-agenda');
+        }
+
+        function deleteAgenda(id) {
+            customConfirm('Hapus Agenda', 'Apakah Anda yakin ingin menghapus agenda kegiatan ini?', () => {
+                appData.agenda = appData.agenda.filter(a => a.id !== id);
+                saveDataToStorage();
+                renderAgenda();
+                showToast('Agenda berhasil dihapus.', 'info');
+            });
+        }
+
+        // ==================== 3. PUBLIKASI & GENERATOR CAPTION ====================
+        function filterPublikasiPlatform(platform) {
+            currentPubFilter = platform;
+            document.querySelectorAll('.pub-filter-btn').forEach(btn => {
+                if (btn.textContent === platform) {
+                    btn.className = 'pub-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-madrasah-700 text-white';
+                } else {
+                    btn.className = 'pub-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200';
+                }
+            });
+            renderPublikasi();
+        }
+
+        function renderPublikasi() {
+            const filtered = appData.publikasi.filter(p => currentPubFilter === 'Semua' || p.platform === currentPubFilter);
+            const container = document.getElementById('publikasi-list');
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<p class="text-sm text-slate-400 text-center py-8">Belum ada konten publikasi untuk kategori ini.</p>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(item => {
+                const icons = {
+                    Website: 'fa-globe text-emerald-600 bg-emerald-50',
+                    Instagram: 'fa-brands fa-instagram text-pink-600 bg-pink-50',
+                    YouTube: 'fa-brands fa-youtube text-red-600 bg-red-50',
+                    TikTok: 'fa-brands fa-tiktok text-slate-800 bg-slate-100'
+                };
+                const iconClass = icons[item.platform] || 'fa-bullhorn text-madrasah-600 bg-madrasah-50';
+                const statusColor = item.status === 'Terbit' ? 'bg-emerald-100 text-emerald-800' : (item.status === 'Terjadwal' ? 'bg-blue-100 text-blue-800' : 'bg-slate-200 text-slate-700');
+
+                return `
+                    <div class="p-4 rounded-xl border border-slate-200/80 hover:border-madrasah-300 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-start gap-3.5">
+                            <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${iconClass}">
+                                <i class="fa-solid ${iconClass.split(' ')[0]} text-lg"></i>
+                            </div>
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2 mb-1">
+                                    <span class="text-xs font-bold text-slate-700">${item.platform}</span>
+                                    <span class="text-[10px] px-2 py-0.5 rounded-full font-semibold ${statusColor}">${item.status}</span>
+                                    <span class="text-[11px] text-slate-400">• ${formatDateIndo(item.tanggal)}</span>
+                                </div>
+                                <h4 class="font-semibold text-sm text-slate-900">${item.judul}</h4>
+                                ${item.link ? `<a href="${item.link}" target="_blank" class="inline-flex items-center gap-1 text-xs text-madrasah-600 hover:underline mt-1"><i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i> Buka Tautan Publikasi</a>` : '<span class="text-[11px] text-slate-400 italic mt-1 block">Belum ada tautan</span>'}
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1 self-end sm:self-center">
+                            <button onclick="togglePubStatus('${item.id}')" class="px-2.5 py-1.5 text-xs font-medium bg-slate-100 hover:bg-madrasah-100 text-slate-700 hover:text-madrasah-800 rounded-lg transition" title="Ubah Status Terbit">
+                                <i class="fa-solid fa-rotate"></i>
+                            </button>
+                            <button onclick="deletePublikasi('${item.id}')" class="p-2 text-slate-400 hover:text-red-600 rounded-lg transition">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openPublikasiModal() {
+            document.getElementById('form-publikasi').reset();
+            openModal('modal-publikasi');
+        }
+
+        function savePublikasi(e) {
+            e.preventDefault();
+            appData.publikasi.unshift({
+                id: 'pub-' + Date.now(),
+                judul: document.getElementById('pub-judul').value,
+                platform: document.getElementById('pub-platform').value,
+                tanggal: document.getElementById('pub-tanggal').value,
+                status: document.getElementById('pub-status').value,
+                link: document.getElementById('pub-link').value
+            });
+            saveDataToStorage();
+            renderPublikasi();
+            closeModal('modal-publikasi');
+            showToast('Konten publikasi berhasil ditambahkan!');
+        }
+
+        function togglePubStatus(id) {
+            const item = appData.publikasi.find(p => p.id === id);
+            if (item) {
+                item.status = item.status === 'Terbit' ? 'Draft' : 'Terbit';
+                saveDataToStorage();
+                renderPublikasi();
+                showToast(`Status konten diubah menjadi ${item.status}`);
+            }
+        }
+
+        function deletePublikasi(id) {
+            customConfirm('Hapus Publikasi', 'Hapus data konten publikasi ini?', () => {
+                appData.publikasi = appData.publikasi.filter(p => p.id !== id);
+                saveDataToStorage();
+                renderPublikasi();
+                showToast('Publikasi dihapus.', 'info');
+            });
+        }
+
+        function generateCaption() {
+            const jenis = document.getElementById('cap-jenis').value;
+            const judul = document.getElementById('cap-judul').value || 'Kegiatan Unggulan MTs Tonjongsari';
+            const detail = document.getElementById('cap-detail').value || 'Keluarga Besar MTs Tonjongsari';
+
+            const hashtags = '\n\n#MTsTonjongsari #MadrasahMandiriBerprestasi #KemenagTasikmalaya #MadrasahHebatBermartabat #CikalongTasikmalaya';
+            let text = '';
+
+            if (jenis === 'prestasi') {
+                text = `BARAKALLAHU FIIKUM! 🏆✨\n\nKeluarga besar MTs Tonjongsari mengucapkan selamat dan apresiasi setinggi-tingginya kepada:\n📌 ${detail}\n\nAtas capaian membanggakan sebagai:\n🎖️ ${judul}\n\nSemoga prestasi ini menjadi motivasi bagi seluruh siswa-siswi MTs Tonjongsari untuk terus berkarya, berakhlak mulia, dan berprestasi!${hashtags}`;
+            } else if (jenis === 'ppdb') {
+                text = `PENERIMAAN PESERTA DIDIK BARU (PPDB) MTs TONJONGSARI 🎓🕌\n\nMari bergabung bersama Madrasah Tsanawiyah Tonjongsari — Mencetak Generasi Qur'ani, Cerdas, Terampil, dan Berakhlakul Karimah.\n\n📢 ${judul}\n📍 Info & Pendaftaran: ${detail}\n\nSegera daftarkan putra-putri Bapak/Ibu sekarang juga!${hashtags}`;
+            } else if (jenis === 'phbi') {
+                text = `ASSALAMU'ALAIKUM WARAHMATULLAHI WABARAKATUH 🌙✨\n\nKeluarga Besar MTs Tonjongsari mengucapkan:\n🕌 ${judul}\n\n${detail}. Semoga kita senantiasa mendapatkan keberkahan dan meneladani nilai-nilai keislaman dalam kehidupan sehari-hari.${hashtags}`;
+            } else {
+                text = `KABAR MADRASAH 📰📸\n\n${judul}\n\nAlhamdulillah, telah terlaksana kegiatan bersama ${detail} di lingkungan MTs Tonjongsari dengan lancar dan penuh khidmat. Sinergi madrasah dan masyarakat terus kita perkuat demi pendidikan terbaik bagi generasi penerus bangsa.${hashtags}`;
+            }
+
+            document.getElementById('cap-output').value = text;
+            showToast('Draf caption berhasil dibuat!');
+        }
+
+        function copyGeneratedCaption() {
+            const textarea = document.getElementById('cap-output');
+            if (!textarea.value) return;
+            textarea.select();
+            document.execCommand('copy');
+            showToast('Caption disalin ke clipboard!');
+        }
+
+        // ==================== 4. KEMITRAAN & MOU ====================
+        function renderMitra() {
+            const grid = document.getElementById('mitra-grid');
+            grid.innerHTML = appData.mitra.map(m => `
+                <div class="p-5 rounded-2xl border border-slate-200/90 hover:border-madrasah-400 bg-slate-50/40 flex flex-col justify-between transition">
+                    <div>
+                        <div class="flex items-start justify-between gap-2 mb-3">
+                            <div class="w-10 h-10 rounded-xl bg-madrasah-100 text-madrasah-800 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-building-shield text-lg"></i>
+                            </div>
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${m.status === 'Aktif' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${m.status}</span>
+                        </div>
+                        <h4 class="font-display font-bold text-base text-slate-900 mb-1">${m.nama}</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed mb-3">${m.bidang}</p>
+                    </div>
+                    <div class="pt-3 border-t border-slate-200/80 space-y-1.5 text-xs">
+                        <div class="flex justify-between text-slate-500">
+                            <span>No. MoU:</span>
+                            <span class="font-semibold text-slate-700">${m.mou || '-'}</span>
+                        </div>
+                        <div class="flex justify-between text-slate-500">
+                            <span>Berlaku s/d:</span>
+                            <span class="font-semibold text-madrasah-700">${formatDateIndo(m.berlaku)}</span>
+                        </div>
+                        <div class="text-slate-600 pt-1">
+                            <i class="fa-solid fa-user-tie text-slate-400 mr-1.5"></i>${m.pic || '-'}
+                        </div>
+                        <div class="pt-2 flex justify-end">
+                            <button onclick="deleteMitra('${m.id}')" class="text-xs text-red-500 hover:text-red-700 font-medium"><i class="fa-solid fa-trash mr-1"></i>Hapus</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openMitraModal() {
+            document.getElementById('form-mitra').reset();
+            openModal('modal-mitra');
+        }
+
+        function saveMitra(e) {
+            e.preventDefault();
+            appData.mitra.unshift({
+                id: 'mt-' + Date.now(),
+                nama: document.getElementById('mitra-nama').value,
+                bidang: document.getElementById('mitra-bidang').value,
+                mou: document.getElementById('mitra-mou').value,
+                berlaku: document.getElementById('mitra-berlaku').value,
+                status: document.getElementById('mitra-status').value,
+                pic: document.getElementById('mitra-pic').value
+            });
+            saveDataToStorage();
+            renderMitra();
+            closeModal('modal-mitra');
+            showToast('Data kemitraan / MoU berhasil disimpan!');
+        }
+
+        function deleteMitra(id) {
+            customConfirm('Hapus Data Mitra', 'Apakah Anda yakin ingin menghapus data kemitraan ini?', () => {
+                appData.mitra = appData.mitra.filter(m => m.id !== id);
+                saveDataToStorage();
+                renderMitra();
+                showToast('Data mitra dihapus.', 'info');
+            });
+        }
+
+        // ==================== 5. BUKU TAMU DIGITAL ====================
+        function renderTamu() {
+            const tbody = document.getElementById('tamu-table-body');
+            if (appData.tamu.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="py-8 text-center text-slate-400 text-sm">Belum ada data kunjungan tamu.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = appData.tamu.map(t => `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-3 px-4">
+                        <span class="text-[11px] font-semibold text-madrasah-700 block">${formatDateIndo(t.tanggal)}</span>
+                        <p class="font-bold text-slate-800">${t.nama}</p>
+                        <p class="text-xs text-slate-500">${t.instansi} ${t.hp ? `• ${t.hp}` : ''}</p>
+                    </td>
+                    <td class="py-3 px-4">
+                        <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700 mb-1">Menemui: ${t.tujuan}</span>
+                        <p class="text-xs text-slate-600">${t.keperluan}</p>
+                    </td>
+                    <td class="py-3 px-4">
+                        <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${t.status === 'Selesai' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${t.status}</span>
+                    </td>
+                    <td class="py-3 px-4 text-right whitespace-nowrap">
+                        <button onclick="toggleTamuStatus('${t.id}')" class="p-1.5 text-madrasah-600 hover:bg-madrasah-50 rounded-lg text-xs font-semibold" title="Tandai Selesai">
+                            <i class="fa-solid fa-check"></i>
+                        </button>
+                        <button onclick="deleteTamu('${t.id}')" class="p-1.5 text-slate-400 hover:text-red-600 rounded-lg" title="Hapus">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function saveTamu(e) {
+            e.preventDefault();
+            appData.tamu.unshift({
+                id: 'tm-' + Date.now(),
+                nama: document.getElementById('tamu-nama').value,
+                instansi: document.getElementById('tamu-instansi').value,
+                tanggal: document.getElementById('tamu-tanggal').value,
+                hp: document.getElementById('tamu-hp').value,
+                tujuan: document.getElementById('tamu-tujuan').value,
+                keperluan: document.getElementById('tamu-keperluan').value,
+                status: 'Diterima'
+            });
+            saveDataToStorage();
+            renderTamu();
+            document.getElementById('form-tamu').reset();
+            document.getElementById('tamu-tanggal').value = '2026-12-03';
+            showToast('Kunjungan tamu berhasil dicatat!');
+        }
+
+        function toggleTamuStatus(id) {
+            const item = appData.tamu.find(t => t.id === id);
+            if (item) {
+                item.status = item.status === 'Selesai' ? 'Diterima' : 'Selesai';
+                saveDataToStorage();
+                renderTamu();
+            }
+        }
+
+        function deleteTamu(id) {
+            customConfirm('Hapus Catatan Tamu', 'Hapus baris kunjungan tamu ini dari buku tamu?', () => {
+                appData.tamu = appData.tamu.filter(t => t.id !== id);
+                saveDataToStorage();
+                renderTamu();
+                showToast('Catatan tamu dihapus.', 'info');
+            });
+        }
+
+        function printTamuReport() {
+            switchTab('surat');
+            document.getElementById('surat-template').value = 'siaran_pers';
+            document.getElementById('surat-perihal').value = 'Laporan Rekapitulasi Buku Tamu Kehumasan MTs Tonjongsari';
+            document.getElementById('surat-kepada').value = 'Yth. Kepala MTs Tonjongsari\ndi Tempat';
+            const listText = appData.tamu.map((t, i) => `${i + 1}. [${formatDateIndo(t.tanggal)}] ${t.nama} (${t.instansi}) - Menemui ${t.tujuan}: ${t.keperluan}`).join('\n');
+            document.getElementById('surat-isi').value = `Dengan hormat, bersama ini kami sampaikan rekapitulasi kunjungan tamu dinas, wali murid, dan masyarakat umum di MTs Tonjongsari sebagai berikut:\n\n${listText}\n\nDemikian laporan buku tamu digital ini disampaikan sebagai bahan dokumentasi dan evaluasi layanan kehumasan madrasah.`;
+            updateSuratPreview();
+            showToast('Rekap buku tamu siap dicetak!');
+        }
+
+        // ==================== 6. ASPIRASI & PENGADUAN ====================
+        function updateAspirasiBadge() {
+            const pending = appData.aspirasi.filter(a => a.status === 'Menunggu').length;
+            const badge = document.getElementById('badge-aspirasi');
+            badge.textContent = pending;
+            badge.style.display = pending > 0 ? 'inline-block' : 'none';
+        }
+
+        function renderAspirasi() {
+            const container = document.getElementById('aspirasi-list');
+            container.innerHTML = appData.aspirasi.map(a => `
+                <div class="p-5 rounded-2xl border border-slate-200 bg-white flex flex-col justify-between gap-4">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700">${a.kategori}</span>
+                            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${a.status === 'Dijawab' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${a.status}</span>
+                        </div>
+                        <h4 class="font-bold text-sm text-slate-900">${a.nama}</h4>
+                        <p class="text-[11px] text-slate-400 mb-2">${formatDateIndo(a.tanggal)}</p>
+                        <p class="text-xs text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-100 leading-relaxed">"${a.pesan}"</p>
+
+                        ${a.tanggapan ? `
+                            <div class="mt-3 pl-3 border-l-2 border-madrasah-600">
+                                <p class="text-[11px] font-bold text-madrasah-700">Tanggapan Resmi Humas:</p>
+                                <p class="text-xs text-slate-600 mt-0.5">${a.tanggapan}</p>
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+                        <button onclick="replyAspirasi('${a.id}')" class="text-xs font-semibold text-madrasah-700 hover:underline flex items-center gap-1">
+                            <i class="fa-solid fa-reply"></i> ${a.tanggapan ? 'Edit Tanggapan' : 'Beri Tanggapan Resmi'}
+                        </button>
+                        <button onclick="deleteAspirasi('${a.id}')" class="text-xs text-slate-400 hover:text-red-600"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openAspirasiModal() {
+            document.getElementById('form-aspirasi').reset();
+            openModal('modal-aspirasi');
+        }
+
+        function saveAspirasi(e) {
+            e.preventDefault();
+            const tanggapan = document.getElementById('asp-tanggapan').value.trim();
+            appData.aspirasi.unshift({
+                id: 'asp-' + Date.now(),
+                nama: document.getElementById('asp-nama').value,
+                kategori: document.getElementById('asp-kategori').value,
+                tanggal: '2026-12-03',
+                pesan: document.getElementById('asp-pesan').value,
+                tanggapan: tanggapan,
+                status: tanggapan ? 'Dijawab' : 'Menunggu'
+            });
+            saveDataToStorage();
+            renderAspirasi();
+            closeModal('modal-aspirasi');
+            showToast('Aspirasi masyarakat berhasil dicatat!');
+        }
+
+        function replyAspirasi(id) {
+            const item = appData.aspirasi.find(a => a.id === id);
+            if (!item) return;
+            // Inline prompt replacement via modal reuse
+            document.getElementById('asp-nama').value = item.nama;
+            document.getElementById('asp-kategori').value = item.kategori;
+            document.getElementById('asp-pesan').value = item.pesan;
+            document.getElementById('asp-tanggapan').value = item.tanggapan || 'Terima kasih atas perhatian dan masukan Bapak/Ibu kepada MTs Tonjongsari. Aspirasi ini telah kami terima dan akan segera kami tindak lanjuti.';
+
+            // Remove old & save updated on submit
+            const form = document.getElementById('form-aspirasi');
+            const origSubmit = form.onsubmit;
+            form.onsubmit = (e) => {
+                e.preventDefault();
+                item.tanggapan = document.getElementById('asp-tanggapan').value.trim();
+                item.status = item.tanggapan ? 'Dijawab' : 'Menunggu';
+                saveDataToStorage();
+                renderAspirasi();
+                closeModal('modal-aspirasi');
+                form.onsubmit = origSubmit;
+                showToast('Tanggapan resmi berhasil disimpan!');
+            };
+            openModal('modal-aspirasi');
+        }
+
+        function deleteAspirasi(id) {
+            customConfirm('Hapus Aspirasi', 'Hapus catatan aspirasi ini?', () => {
+                appData.aspirasi = appData.aspirasi.filter(a => a.id !== id);
+                saveDataToStorage();
+                renderAspirasi();
+                showToast('Aspirasi dihapus.', 'info');
+            });
+        }
+
+        // ==================== 7. GENERATOR SURAT RESMI ====================
+        const SURAT_TEMPLATES = {
+            undangan_komite: {
+                nomor: 'B-142/Mts.10.06.45/HM.01/12/2026',
+                perihal: 'Undangan Rapat Koordinasi Komite & Wali Murid',
+                kepada: 'Bapak/Ibu Pengurus Komite Madrasah & Orang Tua/Wali Siswa\nMTs Tonjongsari\ndi Tempat',
+                isi: `Segala puji bagi Allah SWT yang telah melimpahkan rahmat dan hidayah-Nya kepada kita semua. Shalawat serta salam semoga senantiasa tercurah kepada junjungan kita Nabi Muhammad SAW.\n\nDalam rangka memperkuat sinergi antara madrasah dan orang tua/wali siswa serta evaluasi program pendidikan Semester Ganjil Tahun Pelajaran 2026/2027, kami mengundang Bapak/Ibu untuk hadir pada:\n\nHari / Tanggal : Sabtu, 12 Desember 2026\nWaktu          : Pukul 08.30 WIB s.d. Selesai\nTempat         : Aula Utama MTs Tonjongsari\nAgenda         : Rapat Pleno Komite & Sosialisasi Program Semester Genap\n\nMengingat pentingnya acara tersebut, kami sangat mengharapkan kehadiran Bapak/Ibu tepat pada waktunya. Atas perhatian dan kerja samanya kami ucapkan terima kasih.`
+            },
+            permohonan_mou: {
+                nomor: 'B-145/Mts.10.06.45/HM.02/12/2026',
+                perihal: 'Permohonan Kerja Sama (MoU) Pembinaan Siswa',
+                kepada: 'Yth. Kepala UPTD Puskesmas Cikalong\ndi Tempat',
+                isi: `Puji syukur ke hadirat Allah SWT atas segala limpahan karunia-Nya. Semoga Bapak/Ibu senantiasa berada dalam keadaan sehat wal'afiat dalam menjalankan tugas sehari-hari.\n\nSehubungan dengan upaya peningkatan kualitas kesehatan remaja, pembinaan Usaha Kesehatan Sekolah (UKS), serta edukasi pola hidup bersih dan sehat (PHBS) bagi peserta didik MTs Tonjongsari, bersama ini kami mengajukan permohonan kerja sama (Memorandum of Understanding) dengan instansi yang Bapak/Ibu pimpin untuk Tahun Pelajaran 2026/2027.\n\nBesar harapan kami permohonan kemitraan ini dapat disambut baik demi kemaslahatan generasi muda di wilayah Kecamatan Cikalong. Atas perhatian dan dukungan Bapak/Ibu, kami haturkan terima kasih.`
+            },
+            surat_tugas: {
+                nomor: 'B-148/Mts.10.06.45/HM.00/12/2026',
+                perihal: 'Surat Tugas Sosialisasi PPDB & Liputan Kehumasan',
+                kepada: 'Yth. Tim Sosialisasi PPDB & Publikasi Humas\nMTs Tonjongsari\ndi Tempat',
+                isi: `Berdasarkan program kerja Wakil Kepala Madrasah Bidang Hubungan Masyarakat MTs Tonjongsari Tahun Pelajaran 2026/2027, dengan ini menugaskan kepada:\n\n1. Ust. H. Ahmad Fauzi, S.Pd.I (Wakamad Humas)\n2. Rizki Maulana, S.Kom. (Staf Publikasi & Media Digital)\n3. Perwakilan Pengurus OSIM MTs Tonjongsari\n\nUntuk melaksanakan kegiatan Sosialisasi Penerimaan Peserta Didik Baru (PPDB) dan dokumentasi kegiatan ke SD/MI di wilayah Desa Tonjongsari dan sekitarnya pada tanggal 16 Desember 2026.\n\nDemikian surat tugas ini dibuat untuk dilaksanakan dengan penuh tanggung jawab dan melaporkan hasilnya kepada Kepala Madrasah.`
+            },
+            siaran_pers: {
+                nomor: 'B-150/Mts.10.06.45/HM.03/12/2026',
+                perihal: 'Siaran Pers (Press Release) Prestasi & Kegiatan Madrasah',
+                kepada: 'Yth. Redaksi Media / Humas Kemenag Kab. Tasikmalaya\ndi Tempat',
+                isi: `TASIKMALAYA — Madrasah Tsanawiyah (MTs) Tonjongsari kembali menorehkan prestasi membanggakan di tingkat wilayah selatan Kabupaten Tasikmalaya. Melalui pembinaan ekstrakurikuler yang terarah dan dukungan penuh Komite Madrasah, para siswa berhasil meraih penghargaan dalam ajang kompetisi akademik dan keagamaan.\n\nKepala MTs Tonjongsari, Drs. H. Abdul Rohman, M.Pd., menyampaikan bahwa capaian ini merupakan buah dari kolaborasi harmonis antara guru, orang tua, dan masyarakat sekitar Desa Tonjongsari.\n\nDemikian siaran pers ini disampaikan untuk dapat dipublikasikan sebagai informasi positif bagi masyarakat luas.`
+            }
+        };
+
+        function applySuratTemplate() {
+            const key = document.getElementById('surat-template').value;
+            const tpl = SURAT_TEMPLATES[key];
+            if (!tpl) return;
+            document.getElementById('surat-nomor').value = tpl.nomor;
+            document.getElementById('surat-perihal').value = tpl.perihal;
+            document.getElementById('surat-kepada').value = tpl.kepada;
+            document.getElementById('surat-isi').value = tpl.isi;
+            updateSuratPreview();
+        }
+
+        function updateSuratPreview() {
+            document.getElementById('prev-nomor').textContent = document.getElementById('surat-nomor').value;
+            document.getElementById('prev-tanggal').textContent = document.getElementById('surat-tanggal').value;
+            document.getElementById('prev-perihal').textContent = document.getElementById('surat-perihal').value;
+            document.getElementById('prev-kepada').textContent = document.getElementById('surat-kepada').value;
+            document.getElementById('prev-isi').textContent = document.getElementById('surat-isi').value;
+            document.getElementById('prev-ttd-nama').textContent = document.getElementById('surat-ttd-nama').value;
+            document.getElementById('prev-ttd-jabatan').textContent = document.getElementById('surat-ttd-jabatan').value;
+        }
+
+        // ==================== 8. BACKUP, RESTORE & RESET DATA ====================
+        function exportAllData() {
+            const dataStr = JSON.stringify(appData, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Backup_SIM_Humas_MTs_Tonjongsari_${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('File backup JSON berhasil diunduh!');
+        }
+
+        function importAllData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed.agenda && parsed.publikasi && parsed.mitra) {
+                        appData = parsed;
+                        saveDataToStorage();
+                        initAllViews();
+                        showToast('Data berhasil dipulihkan dari file JSON!');
+                    } else {
+                        showToast('Format file JSON tidak sesuai struktur aplikasi.', 'info');
+                    }
+                } catch (err) {
+                    showToast('Gagal membaca file JSON.', 'info');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function confirmResetDemoData() {
+            customConfirm(
+                'Reset Data Demo MTs Tonjongsari',
+                'Seluruh perubahan akan dikembalikan ke data awal contoh MTs Tonjongsari. Lanjutkan?',
+                () => {
+                    appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+                    saveDataToStorage();
+                    initAllViews();
+                    showToast('Data contoh MTs Tonjongsari berhasil dipulihkan!');
+                }
+            );
+        }
+
+        // ==================== INITIALIZATION ====================
+        function initAllViews() {
+            updateDashboardKPIs();
+            renderChart();
+            renderAgenda();
+            renderPublikasi();
+            renderMitra();
+            renderTamu();
+            renderAspirasi();
+            updateAspirasiBadge();
+            applySuratTemplate();
+            document.getElementById('tamu-tanggal').value = '2026-12-03';
+        }
+
+        window.addEventListener('DOMContentLoaded', initAllViews);
+    </script>
+</body>
+</html>
